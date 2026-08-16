@@ -1,0 +1,1194 @@
+/*
+ * Ported from the `{% block extra_css %}` of `backend/templates/ponno/home.html`.
+ *
+ * The template redeclared its own palette at the top of `.engine-wrap`
+ * (`--ink`, `--muted`, `--faint`, `--line`, `--surface`, `--radius`, `--danger`
+ * …), shadowing the global tokens from `base.html` with near-duplicates. That is
+ * why the feed did not follow the site's dark mode: the local `--surface: #fff`
+ * won over the themed one for everything inside the wrapper. Those declarations
+ * are gone; this file uses the global tokens directly and inherits theming for
+ * free.
+ *
+ * Two locals survive, because they are genuinely feed-specific and not part of
+ * the global scale: the image/video signal hues.
+ */
+
+.wrap {
+  --sig-image: var(--accent);
+  --sig-video: #8b5cf6;
+
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--content-pad);
+}
+
+/* ── Two-column layout: stream + rail ────────────────────────────────── */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.main,
+.rail {
+  min-width: 0;
+}
+
+@media (max-width: 1180px) and (min-width: 981px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: var(--space-4);
+  }
+}
+
+@media (max-width: 980px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .rail {
+    order: 3;
+  }
+}
+
+/* ── Toolbar / filter chips ──────────────────────────────────────────── */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: var(--space-3) 0;
+  margin-bottom: var(--space-5);
+  border-bottom: 1px solid var(--border);
+  /*
+   * Offset by the header *and* the search bar, both of which are sticky above
+   * it. The template used `top: var(--header-h)` alone and the chips slid
+   * underneath the search field.
+   */
+  position: sticky;
+  top: calc(var(--header-h) + var(--search-h) + var(--space-4));
+  z-index: var(--z-header);
+  background: var(--surface);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-sub);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--t-fast), color var(--t-fast), background var(--t-fast);
+}
+
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.chipActive {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--surface);
+}
+
+/* Only the selected chip advertises that clicking again clears it. */
+.chipClear {
+  display: none;
+  opacity: 0.7;
+}
+
+.chipActive .chipClear {
+  display: inline-flex;
+}
+
+/* ── Stream ──────────────────────────────────────────────────────────── */
+
+.stream {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (min-width: 890px) {
+  .stream {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: box-shadow var(--t-fast);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+.cardHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.cardHeadRight {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* ── Attribution ─────────────────────────────────────────────────────── */
+
+.attrib {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+}
+
+.who {
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.verified {
+  flex: none;
+  color: var(--accent);
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.staleFlag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+  color: var(--warning, #b45309);
+}
+
+.staleFlag::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.ownBadge {
+  flex-shrink: 0;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.followBtn {
+  flex-shrink: 0;
+  padding: 0.38rem 0.9rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--t-fast), color var(--t-fast);
+}
+
+.followBtn:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.followBtnOn {
+  background: var(--accent);
+  color: #fff;
+}
+
+.followBtnOn:hover {
+  background: var(--accent-bright);
+  color: #fff;
+}
+
+.followBtn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ── Signal bars ─────────────────────────────────────────────────────── */
+
+.signalBars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+
+.signalBar {
+  display: block;
+  width: 4px;
+  min-height: 3px;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.signalBarImage {
+  background: var(--sig-image);
+}
+
+.signalBarVideo {
+  background: var(--sig-video);
+}
+
+/* ── Action stamp ────────────────────────────────────────────────────── */
+
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 var(--space-4) var(--space-3);
+  padding: 3px 10px 3px 8px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-sub);
+}
+
+.stamp::before {
+  content: '●';
+  font-size: 7px;
+}
+
+/*
+ * The template wrote eleven `[data-service-type="…"] .stamp` rules to assign
+ * five colours. The React port sets one of five classes directly, so adding a
+ * service type is a change in `serviceTypes.ts` alone rather than here as well.
+ */
+.stampGreen {
+  color: #0e6b55;
+}
+.stampAmber {
+  color: #8f5f12;
+}
+.stampBlue {
+  color: var(--accent);
+}
+.stampViolet {
+  color: #7a5aa6;
+}
+.stampRed {
+  color: var(--danger);
+}
+
+/* ── Card body ───────────────────────────────────────────────────────── */
+
+.cardBody {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.title {
+  margin: 0 0 0.3rem;
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.title a:hover {
+  text-decoration: underline;
+}
+
+.desc {
+  margin: 0 0 var(--space-3);
+  color: var(--text-sub);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── Fetch-status row ────────────────────────────────────────────────── */
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius);
+  font-size: var(--text-xs);
+}
+
+.statusError {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+}
+
+.statusPending {
+  background: color-mix(in srgb, #b45309 12%, transparent);
+  color: #b45309;
+}
+
+.statusText {
+  flex: 1;
+  min-width: 0;
+}
+
+.retryBtn {
+  flex-shrink: 0;
+  padding: 4px 11px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.retryBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ── Media mosaic ────────────────────────────────────────────────────── */
+
+/*
+ * Sized by `aspect-ratio`, not a fixed pixel height, so a cell keeps its shape
+ * at every card width. `--media-ar` is the one value a component sets inline —
+ * it comes from the video platform's known shape or the image's intrinsic size,
+ * neither of which a stylesheet can know.
+ */
+.media {
+  display: grid;
+  gap: 4px;
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius);
+  overflow: hidden;
+  aspect-ratio: var(--media-ar, 4 / 3);
+  max-height: min(70vh, 560px);
+  background: var(--surface-sunken);
+}
+
+.media img,
+.media video,
+.media iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+  background: var(--surface-sunken);
+}
+
+.mediaSolo {
+  grid-template-columns: 1fr;
+  /* Anchors the absolutely-positioned poster CTA and "Watch on X" pills. */
+  position: relative;
+}
+
+.mediaTwo {
+  grid-template-columns: 1fr 1fr;
+  aspect-ratio: 16 / 9;
+}
+
+.mediaThree {
+  grid-template-columns: 1.4fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  aspect-ratio: 4 / 3;
+}
+
+.mediaThree .cell:first-child {
+  grid-row: 1 / 3;
+}
+
+.mediaFour {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  aspect-ratio: 1 / 1;
+}
+
+.cell {
+  position: relative;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.cellOverlay::after {
+  content: attr(data-more);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 800;
+  background: rgb(15 20 32 / 55%);
+  pointer-events: none;
+}
+
+.playBadge {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgb(255 255 255 / 90%);
+  pointer-events: none;
+  /*
+   * A play triangle on a light thumbnail is invisible without something behind
+   * it; a drop-shadow does that without a second element or a scrim that would
+   * dim the image itself.
+   */
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 55%));
+}
+
+/*
+ * The single embedded player. `.media img/video/iframe` already sizes it — this
+ * only exists so the element has a hook for the two cases where the player is
+ * not the sole grid child.
+ */
+.player {
+  grid-area: 1 / 1;
+}
+
+/*
+ * The "this iframe will not load" state: still image, play affordance, and an
+ * outbound link. It is an `<a>` covering the whole cell, so the CTA text is
+ * decoration and does not need its own tab stop.
+ */
+.poster {
+  position: relative;
+  display: block;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.posterBlank {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--surface-sunken);
+}
+
+.posterCta {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgb(15 20 32 / 72%);
+  color: #fff;
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+/*
+ * Sits *below* the embed rather than over it — an overlay would swallow the
+ * player's own controls, and this link matters most exactly when the player
+ * rendered nothing at all.
+ */
+.watchOut {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgb(15 20 32 / 72%);
+  color: #fff;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.watchOut:hover {
+  background: rgb(15 20 32 / 88%);
+}
+
+/* ── Link preview strip ──────────────────────────────────────────────── */
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: var(--space-3);
+}
+
+.linkRow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--t-fast);
+}
+
+.linkRow:hover {
+  border-color: var(--accent);
+}
+
+.linkIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+
+.linkBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.linkText {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.linkHost {
+  font-family: var(--font-mono, monospace);
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+/* ── Extracted-text strip ────────────────────────────────────────────── */
+
+.textPrev {
+  padding: 10px 12px;
+  margin-bottom: var(--space-3);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+}
+
+.textPrevBody {
+  margin: 0;
+  color: var(--text-sub);
+  font-size: 12.5px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.textPrevExpand {
+  margin-top: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.textPrevExpand:hover {
+  text-decoration: underline;
+}
+
+/* ── Card footer counts ──────────────────────────────────────────────── */
+
+.counts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.countsLeft {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.countsRight {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.countPill {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 3px 4px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.countPill:hover {
+  color: var(--accent);
+}
+
+.countImage {
+  color: var(--sig-image);
+}
+
+.countVideo {
+  color: var(--sig-video);
+}
+
+.iconBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.iconBtn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.visitSource {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.visitSource:hover {
+  color: var(--accent);
+}
+
+/* ── Skeletons ───────────────────────────────────────────────────────── */
+
+.skeleton {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.skelLine,
+.skelBlock,
+.skelCircle {
+  background: linear-gradient(
+    90deg,
+    var(--surface-sunken) 25%,
+    var(--surface-hover) 37%,
+    var(--surface-sunken) 63%
+  );
+  background-size: 400% 100%;
+  animation: shimmer 1.3s ease infinite;
+  border-radius: 6px;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+
+  100% {
+    background-position: 0 0;
+  }
+}
+
+/*
+ * The shimmer is decoration on a placeholder, so it is the first thing to go.
+ * The template applied a blanket `animation-duration: .001ms !important` to
+ * every descendant of the wrapper, which also killed the video-playback and
+ * focus transitions that carry meaning.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .skelLine,
+  .skelBlock,
+  .skelCircle {
+    animation: none;
+  }
+}
+
+.skelCircle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+.skelHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.skelLines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.skelLine {
+  height: 10px;
+}
+
+.w40 {
+  width: 40%;
+}
+.w70 {
+  width: 70%;
+}
+.w90 {
+  width: 90%;
+}
+
+.skelBlock {
+  height: 220px;
+  margin-top: var(--space-3);
+}
+
+/* ── Empty / sentinel ────────────────────────────────────────────────── */
+
+.empty {
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.emptyIcon {
+  display: block;
+  margin: 0 auto var(--space-3);
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+
+.empty p {
+  max-width: 34ch;
+  margin: 0 auto;
+  font-size: var(--text-sm);
+}
+
+.sentinel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-4) 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.sentinelBtn {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sentinelBtn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ── Rail ────────────────────────────────────────────────────────────── */
+
+.railCard {
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.railTitle {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.contribList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.contribRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+}
+
+.contribRank {
+  width: 20px;
+  flex-shrink: 0;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.contribAvatar {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface-sunken);
+}
+
+.contribName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.contribName:hover {
+  text-decoration: underline;
+}
+
+.contribCount {
+  font-family: var(--font-mono, monospace);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.statGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.statNum {
+  font-family: var(--font-mono, monospace);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.statLabel {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* ── Detail modal ────────────────────────────────────────────────────── */
+
+/*
+ * The template had no modal at all — a mosaic cell linked straight out to the
+ * image on someone else's CDN, which lost the post's context and every other
+ * image in the set. This is the lightbox that replaces that, and it doubles as
+ * the overflow surface for links and long text.
+ */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: rgb(6 9 16 / 72%);
+  /* Cheap on compositing and, unlike a blurred backdrop, correct on every GPU. */
+}
+
+.modalPanel {
+  display: flex;
+  flex-direction: column;
+  width: min(1040px, 100%);
+  max-height: min(92vh, 900px);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.modalHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.modalTitle {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.modalClose {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-sub);
+  cursor: pointer;
+}
+
+.modalClose:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.modalTabs {
+  display: flex;
+  gap: var(--space-1);
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.modalTab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 0;
+  /* The indicator is a border on the tab itself, so the strip cannot drift out
+     of alignment with it the way an absolutely-positioned underline can. */
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.modalTab:hover {
+  color: var(--text);
+}
+
+.modalTabActive {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.modalBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4);
+}
+
+/* ── Lightbox stage ──────────────────────────────────────────────────── */
+
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+  max-height: 62vh;
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+  overflow: hidden;
+}
+
+.stage img {
+  max-width: 100%;
+  max-height: 62vh;
+  object-fit: contain;
+}
+
+/*
+ * The stage hosts `.player`, which is `grid-area: 1 / 1` — the same slot the
+ * image occupies — so an embed fills the stage without a second wrapper.
+ */
+.stage .player {
+  width: 100%;
+  aspect-ratio: var(--media-ar, 16 / 9);
+  max-height: 62vh;
+  border: 0;
+}
+
+.stageNav {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(15 20 32 / 72%);
+  color: #fff;
+  cursor: pointer;
+  transition: background var(--t-fast);
+}
+
+.stageNav:hover {
+  background: rgb(15 20 32 / 92%);
+}
+
+.stageNavPrev {
+  left: var(--space-2);
+}
+
+.stageNavNext {
+  right: var(--space-2);
+}
+
+.stageCount {
+  display: block;
+  margin-top: var(--space-2);
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stageAlt {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-sub);
+}
+
+.modalText {
+  margin: 0;
+  /* `pre-wrap` keeps the source's paragraph breaks without the text ever having
+     been HTML — the whole point of not using `innerHTML` here. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  color: var(--text-sub);
+}

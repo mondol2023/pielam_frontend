@@ -1,0 +1,384 @@
+/*
+ * Ported from `base.html`'s `.sticky-header` / `.navbar-*` rules.
+ *
+ * Two categories of change from the original:
+ *   - `font-family: 'roboto'` was repeated on eleven selectors, including inside
+ *     every breakpoint. It is inherited from `body` now, so it appears nowhere.
+ *   - the `:root` half of the breakpoints moved to `tokens.css`; what is left
+ *     here is only what is genuinely about this component.
+ */
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: var(--z-header);
+}
+
+.container {
+  background: linear-gradient(135deg, var(--nav-bg-from) 0%, var(--nav-bg-to) 100%);
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--nav-shadow);
+  border-bottom: 1px solid rgb(255 255 255 / 6%);
+}
+
+/* A slow highlight sweeping across the header. Purely ambient. */
+.glow {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgb(74 144 226 / 10%) 50%, transparent 100%);
+  animation: nav-glow 6s ease-in-out infinite;
+  pointer-events: none;
+  will-change: transform;
+}
+
+@keyframes nav-glow {
+  0%,
+  100% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  50% {
+    transform: translateX(100%);
+    opacity: 1;
+  }
+}
+
+/*
+ * An infinite ambient loop is the clearest case there is for suppressing motion
+ * outright — it never resolves, so there is no state to preserve by keeping it.
+ * The template did the same.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .glow {
+    display: none;
+  }
+}
+
+.inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--content-pad);
+  max-width: var(--content-max);
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+  height: var(--header-h);
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+/* The logo doubles as the drawer toggle, which is why it is a real button. */
+.logoButton {
+  --_logo-size: calc(var(--header-h) - 24px);
+
+  width: var(--_logo-size);
+  height: var(--_logo-size);
+  min-width: 36px;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+  border-radius: 8px;
+  transition: transform var(--t-slow);
+}
+
+.logoButton:hover {
+  transform: scale(1.07);
+}
+
+.logoButton:active {
+  transform: scale(0.95);
+}
+
+.logoButton:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.logoButton svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* The antennae poke outside the hexagon's bounds and must not be clipped. */
+  overflow: visible;
+}
+
+.brand {
+  font-size: var(--text-2xl);
+  font-weight: 900;
+  color: var(--on-dark);
+  letter-spacing: 0.5px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+  list-style: none;
+  padding: 0;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.9rem;
+  background: var(--item-rest);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--item-border);
+  border-radius: 9px;
+  color: var(--on-dark);
+  font-weight: 500;
+  font-size: var(--text-sm);
+  text-decoration: none;
+  white-space: nowrap;
+  /* 44px is the minimum comfortable touch target; the template set it too. */
+  min-height: 44px;
+  transition:
+    background var(--t-base),
+    border-color var(--t-base),
+    color var(--t-base),
+    transform var(--t-base),
+    box-shadow var(--t-base);
+}
+
+.navItem:hover {
+  background: var(--item-hover);
+  border-color: var(--item-border-hover);
+  color: var(--gold);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 18%);
+}
+
+.navItem:active {
+  background: var(--item-active-press);
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.navItem:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.active {
+  background: linear-gradient(135deg, var(--active-from) 0%, var(--active-to) 100%);
+  color: var(--gold);
+  border-color: var(--gold);
+  box-shadow: var(--active-shadow);
+}
+
+.active:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgb(74 144 226 / 45%);
+}
+
+.active:active {
+  box-shadow: var(--active-press-shadow);
+  transform: translateY(0);
+}
+
+.navIcon {
+  font-size: 0.9rem;
+}
+
+/* An unread badge on the notifications item. */
+.badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/*
+ * Below 600px the labels go and the items become icon-only. `.navItem` keeps its
+ * `aria-label` in that state, so the control stays named even though the visible
+ * text is gone.
+ */
+@media (max-width: 599px) {
+  .label {
+    display: none;
+  }
+
+  .navItem {
+    gap: 0;
+    padding: 0.5rem 0.65rem;
+  }
+
+  .navIcon {
+    font-size: 1rem;
+  }
+
+  .links {
+    gap: 0.25rem;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 767px) {
+  .label {
+    display: none;
+  }
+
+  .navItem {
+    gap: 0;
+    padding: 0.55rem 0.7rem;
+  }
+
+  .navIcon {
+    font-size: 1rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .navItem {
+    padding: 0.55rem 0.8rem;
+  }
+
+  .brand {
+    font-size: 1.45rem;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .brand {
+    font-size: 1.6rem;
+  }
+}
+
+@media (min-width: 1920px) {
+  .brand {
+    font-size: 2rem;
+  }
+
+  .navItem {
+    padding: 0.7rem 1.1rem;
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 479px) {
+  .brand {
+    font-size: 1.15rem;
+    letter-spacing: 0;
+  }
+
+  .navItem {
+    padding: 0.45rem 0.6rem;
+    border-radius: 8px;
+  }
+}
+
+@media (max-width: 319px) {
+  .brand {
+    font-size: 1rem;
+  }
+
+  .navItem {
+    padding: 0.4rem 0.5rem;
+    border-radius: 7px;
+  }
+
+  .links {
+    gap: 0.15rem;
+  }
+}
+
+@media (max-width: 239px) {
+  .brand {
+    display: none;
+  }
+
+  .navItem {
+    padding: 0.35rem 0.4rem;
+    border-radius: 6px;
+  }
+
+  .links {
+    gap: 0.1rem;
+  }
+}
+
+/* Hairline borders on retina, as the template had. */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .navItem {
+    border-width: 0.5px;
+  }
+}
+
+/*
+ * On touch there is no hover, only a sticky one left behind after a tap. The
+ * template neutralised it; keeping that means a tapped nav item does not stay
+ * gold until the next tap elsewhere.
+ */
+@media (hover: none) {
+  .navItem:hover {
+    background: var(--item-rest);
+    border-color: var(--item-border);
+    color: var(--on-dark);
+    transform: none;
+    box-shadow: none;
+  }
+
+  .navItem:active {
+    background: var(--item-active-press);
+    border-color: var(--item-border-hover);
+  }
+
+  .active:hover {
+    background: linear-gradient(135deg, var(--active-from) 0%, var(--active-to) 100%);
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: var(--active-shadow);
+    transform: none;
+  }
+
+  .active:active {
+    box-shadow: var(--active-press-shadow);
+  }
+
+  .logoButton:hover {
+    transform: none;
+  }
+
+  .logoButton:active {
+    transform: scale(0.95);
+  }
+}
+
+@media print {
+  .header {
+    display: none;
+  }
+}

@@ -1,0 +1,22 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.main {
+  flex: 1;
+  /*
+   * The header is `position: fixed`, so it contributes no height. `base.html`
+   * pushed the body down by the same amount; doing it on `<main>` instead keeps
+   * the offset with the element that is actually being displaced, and lets a
+   * full-bleed page opt out by overriding one class.
+   */
+  padding-top: var(--header-h);
+}
+
+@media print {
+  .main {
+    padding-top: 0;
+  }
+}

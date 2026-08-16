@@ -1,0 +1,87 @@
+/*
+ * The `.toast-shelf` from `home.html`, which lived once per page and was written
+ * to with `appendChild` + a 3.2s `setTimeout`.
+ */
+
+.shelf {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-end;
+  /*
+   * The shelf spans a corner of the viewport but must not intercept clicks in
+   * it; individual toasts opt back in so their dismiss button still works.
+   */
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: min(380px, calc(100vw - var(--space-8)));
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface-raised, var(--surface));
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--text-sm);
+}
+
+.icon {
+  flex: none;
+}
+
+.success .icon {
+  color: var(--success);
+}
+
+.error .icon {
+  color: var(--danger);
+}
+
+.message {
+  flex: 1 1 auto;
+  min-width: 0;
+  /* Toast text is often a server error string; it must not stretch the shelf. */
+  overflow-wrap: anywhere;
+}
+
+.dismiss {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.dismiss:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+@media (max-width: 480px) {
+  .shelf {
+    right: var(--space-2);
+    left: var(--space-2);
+    bottom: var(--space-2);
+    align-items: stretch;
+  }
+
+  .toast {
+    max-width: none;
+  }
+}

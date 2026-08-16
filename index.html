@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+
+    <!--
+      Defence in depth. The real policy belongs in a response header set by the
+      reverse proxy (a meta CSP cannot use `frame-ancestors` or report-only),
+      but shipping it here means a fresh deployment is never *unprotected*
+      while that header is being configured.
+
+      `img-src` is deliberately wide: the feed renders thumbnails scraped from
+      arbitrary third-party sites. Every such URL is still run through
+      `safeHttpUrl()` before it reaches the DOM, so the scheme allowlist is
+      enforced in JS as well.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="
+        default-src 'self';
+        base-uri 'self';
+        object-src 'none';
+        form-action 'self';
+        script-src 'self';
+        style-src 'self' 'unsafe-inline';
+        img-src 'self' https: data: blob:;
+        media-src 'self' https: blob:;
+        frame-src https:;
+        connect-src 'self';
+      "
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+    <title>PIELAM</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

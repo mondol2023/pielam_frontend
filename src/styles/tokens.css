@@ -1,0 +1,264 @@
+/**
+ * Design tokens, ported from `backend/templates/base.html`.
+ *
+ * That file is the closest thing this project has to a design system: every
+ * template inherits its `:root` block and then re-declares the same blues and
+ * golds locally. Lifting it here makes it the single source of truth — a colour
+ * changes in one place, not in seventy-five `<style>` blocks.
+ *
+ * Three additions to what the template had:
+ *   - surface/text tokens. `base.html` only ever styled the navbar and drawer,
+ *     so page-level colours were hard-coded per template. They are named here.
+ *   - a dark theme. The templates are light-only; the tokens are structured so
+ *     the palette flips without any component knowing about it.
+ *   - `--z-*`. The templates used bare numbers (1999, 2000, 1000) that only made
+ *     sense read together.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ── Brand: the navy→blue gradient and the gold that sits on it ── */
+  --nav-bg-from: #1565c0;
+  --nav-bg-to: #1e88e5;
+  --nav-shadow: 0 2px 16px rgb(13 71 161 / 45%);
+
+  --drawer-bg-from: #0d47a1;
+  --drawer-bg-to: #1565c0;
+  --drawer-header-bg: #0a3a85;
+  --drawer-border: rgb(255 255 255 / 7%);
+
+  --accent: #4a90e2;
+  --accent-bright: #6aa9f0;
+  --gold: #d4af37;
+  --gold-bright: #ffe680;
+
+  /* ── Interactive states on the dark brand ground ── */
+  --item-rest: rgb(255 255 255 / 7%);
+  --item-hover: rgb(255 255 255 / 14%);
+  --item-active-press: rgb(255 255 255 / 20%);
+  --item-border: rgb(255 255 255 / 12%);
+  --item-border-hover: rgb(74 144 226 / 50%);
+
+  --on-dark: #fff;
+  --on-dark-sub: rgb(255 255 255 / 70%);
+  --on-dark-muted: rgb(255 255 255 / 36%);
+  --on-dark-icon: rgb(255 255 255 / 62%);
+
+  --dl-hover: rgb(255 255 255 / 9%);
+  --dl-active: rgb(255 255 255 / 15%);
+  --dl-divider: rgb(255 255 255 / 15%);
+
+  --active-from: #4a90e2;
+  --active-to: #6aa9f0;
+  --active-text: #fff;
+  --active-shadow: 0 4px 18px rgb(74 144 226 / 40%);
+  --active-press-shadow: 0 2px 10px rgb(74 144 226 / 55%);
+
+  --overlay-bg: rgb(6 14 24 / 65%);
+
+  /* ── Page surfaces (new: the templates hard-coded these per file) ── */
+  --page-bg: #f4f6f9;
+  --surface: #fff;
+  --surface-sunken: #eef1f6;
+  --surface-hover: #f7f9fc;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --text: #0f2744;
+  --text-sub: #4a5b70;
+  --text-muted: #7b8a9e;
+
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --info: #2563eb;
+  --success-bg: #dcfce7;
+  --warning-bg: #fef3c7;
+  --danger-bg: #fee2e2;
+  --info-bg: #dbeafe;
+
+  --shadow-sm: 0 2px 6px rgb(10 37 64 / 10%);
+  --shadow-md: 0 4px 14px rgb(10 37 64 / 16%);
+  --shadow-lg: 0 8px 28px rgb(10 37 64 / 22%);
+
+  /* ── Type scale: fluid, exactly as the template had it ── */
+  --text-xs: clamp(0.65rem, 1.5vw, 0.75rem);
+  --text-sm: clamp(0.75rem, 1.8vw, 0.875rem);
+  --text-base: clamp(0.875rem, 2vw, 1rem);
+  --text-lg: clamp(1rem, 2.2vw, 1.125rem);
+  --text-xl: clamp(1.1rem, 2.5vw, 1.35rem);
+  --text-2xl: clamp(1.25rem, 3vw, 1.75rem);
+  --text-3xl: clamp(1.5rem, 4vw, 2.25rem);
+
+  --space-1: clamp(0.25rem, 0.5vw, 0.5rem);
+  --space-2: clamp(0.5rem, 1vw, 0.75rem);
+  --space-3: clamp(0.75rem, 1.5vw, 1rem);
+  --space-4: clamp(1rem, 2vw, 1.5rem);
+  --space-5: clamp(1.25rem, 2.5vw, 2rem);
+  --space-6: clamp(1.5rem, 3vw, 2.5rem);
+  --space-8: clamp(2rem, 4vw, 3rem);
+
+  --radius-sm: 6px;
+  --radius: 9px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --header-h: 64px;
+  --search-h: 56px;
+  --drawer-w: 260px;
+  --content-max: 1400px;
+  --content-pad: clamp(1rem, 4vw, 2.5rem);
+
+  --focus-ring: 2px solid var(--accent);
+  --focus-ring-offset: 2px;
+
+  /*
+   * Kept in sync with `src/lib/motion/tokens.ts`. CSS transitions and Framer
+   * springs have to agree, or a hover state animates at a visibly different
+   * speed from the element it belongs to.
+   */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --t-fast: 0.15s ease;
+  --t-base: 0.25s ease;
+  --t-slow: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Named because `z-index: 1999` next to `z-index: 2000` explains nothing. */
+  --z-header: 1000;
+  --z-dropdown: 1500;
+  --z-overlay: 1999;
+  --z-drawer: 2000;
+  --z-modal: 2100;
+  --z-toast: 2200;
+}
+
+/*
+ * Responsive token overrides, ported from `base.html`'s breakpoint block.
+ *
+ * The template mixed two different things in those media queries: `:root`
+ * redefinitions (kept here) and per-component rules like hiding nav labels
+ * (moved into the component's own module, where they belong). Splitting them is
+ * what stops a component's breakpoints being invisible from its stylesheet.
+ *
+ * Written smallest-first so each range only states what it changes, rather than
+ * the template's mutually-exclusive `min-width and max-width` pairs that repeated
+ * every value at every step.
+ */
+@media (max-width: 239px) {
+  :root {
+    --header-h: 52px;
+    --content-pad: 0.5rem;
+  }
+}
+
+@media (min-width: 240px) and (max-width: 319px) {
+  :root {
+    --header-h: 58px;
+    --content-pad: 0.625rem;
+  }
+}
+
+@media (min-width: 320px) and (max-width: 479px) {
+  :root {
+    --header-h: 60px;
+    --content-pad: 0.875rem;
+    --drawer-w: 240px;
+  }
+}
+
+@media (min-width: 480px) and (max-width: 599px) {
+  :root {
+    --header-h: 60px;
+    --content-pad: 1rem;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 767px) {
+  :root {
+    --header-h: 62px;
+    --content-pad: 1.25rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  :root {
+    --header-h: 60px;
+    --content-pad: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  :root {
+    --header-h: 62px;
+    --content-pad: 1.75rem;
+    --drawer-w: 280px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --content-pad: 2rem;
+    --drawer-w: 280px;
+  }
+}
+
+@media (min-width: 1536px) {
+  :root {
+    --header-h: 68px;
+    --content-max: 1600px;
+    --content-pad: 2.5rem;
+  }
+}
+
+@media (min-width: 1920px) {
+  :root {
+    --header-h: 72px;
+    --content-max: 1800px;
+    --content-pad: 3rem;
+    --drawer-w: 300px;
+  }
+}
+
+/* A phone in landscape has almost no vertical room; the header gives some back. */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root {
+    --header-h: 52px;
+  }
+}
+
+/*
+ * Dark theme. Only the tokens move; no component references a colour directly,
+ * so nothing else has to know this exists. The brand gradient darkens rather
+ * than inverting — gold on navy is the identity, and inverting it loses that.
+ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --nav-bg-from: #0b3d82;
+    --nav-bg-to: #12569c;
+    --nav-shadow: 0 2px 16px rgb(0 0 0 / 55%);
+
+    --drawer-bg-from: #072a5e;
+    --drawer-bg-to: #0b3d82;
+    --drawer-header-bg: #05224e;
+
+    --page-bg: #0b1220;
+    --surface: #131c2e;
+    --surface-sunken: #0e1626;
+    --surface-hover: #1a2438;
+    --border: #24314a;
+    --border-strong: #33425f;
+
+    --text: #e8eef7;
+    --text-sub: #a9b8cc;
+    --text-muted: #7386a0;
+
+    --success-bg: #0f2e1c;
+    --warning-bg: #33260a;
+    --danger-bg: #3a1416;
+    --info-bg: #10243f;
+
+    --shadow-sm: 0 2px 6px rgb(0 0 0 / 40%);
+    --shadow-md: 0 4px 14px rgb(0 0 0 / 50%);
+    --shadow-lg: 0 8px 28px rgb(0 0 0 / 60%);
+  }
+}

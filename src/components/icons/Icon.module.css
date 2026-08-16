@@ -1,0 +1,46 @@
+.icon {
+  /*
+   * `1em` ties the glyph to whatever text it sits beside, so an icon in a
+   * heading is heading-sized without anyone passing a number. The templates set
+   * pixel sizes per usage and drifted; this cannot.
+   */
+  width: 1em;
+  height: 1em;
+  display: inline-block;
+  vertical-align: -0.125em;
+  flex: none;
+  /* Icons follow the text colour unless a parent overrides it. */
+  color: inherit;
+}
+
+.spin {
+  animation: icon-spin 0.9s linear infinite;
+  transform-origin: 50% 50%;
+}
+
+@keyframes icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/*
+ * A spinner that never stops is exactly the motion `prefers-reduced-motion`
+ * exists to suppress. It still needs to read as "busy", so it pulses instead of
+ * rotating rather than freezing into an inert arc.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: icon-pulse 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes icon-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}

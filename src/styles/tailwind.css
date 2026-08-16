@@ -1,0 +1,88 @@
+/**
+ * The Tailwind bridge.
+ *
+ * `tailwindcss` was in `package.json` and wired into `vite.config.ts` from the
+ * start, but nothing imported it — every existing page is CSS Modules reading
+ * `tokens.css` custom properties directly. New pages use Tailwind utility
+ * classes instead, and this file is what makes those utilities resolve to the
+ * *same* values rather than starting a second, parallel design system.
+ *
+ * Two mechanisms do the work, and they are different on purpose:
+ *
+ * 1. **Free overrides.** `@import "tailwindcss"` compiles Tailwind's own theme
+ *    into `@layer theme { :root, :host { ... } }` — a *layered* block. CSS
+ *    cascade layers rank below any unlayered rule for the same custom property,
+ *    regardless of source order (https://www.w3.org/TR/css-cascade-5/#layering).
+ *    `tokens.css`'s `:root { ... }` is plain, unlayered CSS. So wherever a token
+ *    already uses one of Tailwind's own variable names — `--radius-sm`,
+ *    `--radius-lg`, `--shadow-sm`, `--shadow-md`, `--shadow-lg`, `--text-xs`
+ *    through `--text-3xl` — `tokens.css` wins automatically and utilities like
+ *    `rounded-lg` or `text-sm` already render at the app's values. No entry
+ *    below does this; it would be redundant.
+ *
+ * 2. **Named mappings.** Concepts that don't share a Tailwind key name — the
+ *    brand palette, surface/ink colours, the spacing scale — need an explicit
+ *    `@theme inline` entry to become utilities (`bg-brand`, `text-ink-sub`,
+ *    `p-lg`). `inline` specifically: a plain `@theme { --color-brand: var(--accent) }`
+ *    asks Tailwind to resolve `--accent` to a literal at build time, which it
+ *    cannot do because `--accent` is defined in `tokens.css`, a different file,
+ *    resolved at runtime. `@theme inline` keeps the mapping as a live `var()`
+ *    reference in the generated CSS instead, so it tracks `tokens.css` — dark
+ *    mode included — rather than freezing whatever value was in scope at build
+ *    time. See https://tailwindcss.com/docs/theme#defining-theme-variables.
+ *
+ * Deliberately absent: a second definition of any *value*. Every right-hand
+ * side here is `var(--something-tokens.css-already-defines)`, never a literal
+ * colour or px figure — that literal exists in exactly one place.
+ */
+
+@import 'tailwindcss';
+
+@theme inline {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --color-brand: var(--accent);
+  --color-brand-bright: var(--accent-bright);
+  --color-gold: var(--gold);
+  --color-gold-bright: var(--gold-bright);
+
+  --color-page: var(--page-bg);
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-hover: var(--surface-hover);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-ink: var(--text);
+  --color-ink-sub: var(--text-sub);
+  --color-ink-muted: var(--text-muted);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-success-bg: var(--success-bg);
+  --color-warning-bg: var(--warning-bg);
+  --color-danger-bg: var(--danger-bg);
+  --color-info-bg: var(--info-bg);
+
+  /*
+   * Named, not numbered. Tailwind's own numeric spacing scale (`p-4`, `gap-2`,
+   * ...) is generated from `--spacing` as a multiplier and stays exactly as
+   * shipped — redefining `--spacing-4` here would silently change what every
+   * numeric utility means. These are new names instead, mapped onto the
+   * existing fluid `--space-*` steps.
+   */
+  --spacing-xs: var(--space-1);
+  --spacing-sm: var(--space-2);
+  --spacing-md: var(--space-3);
+  --spacing-lg: var(--space-4);
+  --spacing-xl: var(--space-5);
+  --spacing-2xl: var(--space-6);
+  --spacing-3xl: var(--space-8);
+
+  /* `--radius-sm` / `--radius-lg` are already free overrides (see header); this
+   * is `tokens.css`'s middle step, which Tailwind has no same-named default for. */
+  --radius-md: var(--radius);
+  --radius-full: var(--radius-pill);
+}

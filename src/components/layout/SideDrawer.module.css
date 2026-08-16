@@ -1,0 +1,245 @@
+/*
+ * Ported from `base.html`'s `#drawerOverlay` / `#sideDrawer` rules.
+ *
+ * The open/closed transition is gone from this file. The template kept the
+ * drawer permanently in the DOM and animated `transform` plus `visibility`,
+ * which is why it also needed `visibility: hidden` — without it the offscreen
+ * panel stayed focusable and screen-readable. Here `AnimatePresence` mounts and
+ * unmounts it, so "closed" means "not in the document" and the whole class of
+ * hidden-but-reachable bugs goes away. The movement itself lives in
+ * `drawerVariants` / `overlayVariants`.
+ */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay-bg);
+  z-index: var(--z-overlay);
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--drawer-w);
+  /* `dvh` so the panel is not cut off by a mobile browser's collapsing chrome. */
+  height: 100dvh;
+  background: linear-gradient(170deg, var(--drawer-bg-from) 0%, var(--drawer-bg-to) 100%);
+  z-index: var(--z-drawer);
+  display: flex;
+  flex-direction: column;
+  box-shadow:
+    6px 0 40px rgb(0 0 0 / 50%),
+    1px 0 0 rgb(255 255 255 / 4%);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 15%) transparent;
+}
+
+.drawer::-webkit-scrollbar {
+  width: 3px;
+}
+
+.drawer::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.drawer::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 15%);
+  border-radius: 3px;
+}
+
+/* On the narrowest phones a 260px panel leaves no context behind it. */
+@media (max-width: 319px) {
+  .drawer {
+    width: 100%;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  border-bottom: 1px solid var(--drawer-border);
+  position: sticky;
+  top: 0;
+  background: var(--drawer-header-bg);
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--on-dark);
+  letter-spacing: 0.5px;
+}
+
+.close {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(255 255 255 / 8%);
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 7px;
+  color: var(--on-dark);
+  font-size: 1rem;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    background var(--t-fast),
+    color var(--t-fast),
+    border-color var(--t-fast);
+}
+
+.close:hover {
+  background: rgb(255 255 255 / 15%);
+  border-color: rgb(255 255 255 / 20%);
+}
+
+.close:active {
+  background: rgb(255 255 255 / 22%);
+}
+
+.close:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3) var(--space-2) var(--space-3) 2.25rem;
+  flex: 1;
+}
+
+.sectionLabel {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  padding: var(--space-3) var(--space-3) var(--space-1) 1rem;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px var(--space-3) 11px 1rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  color: var(--on-dark);
+  font-weight: 500;
+  font-size: var(--text-sm);
+  min-height: 44px;
+  text-decoration: none;
+  transition:
+    background var(--t-fast),
+    color var(--t-fast);
+}
+
+.link:hover {
+  background: var(--dl-hover);
+  color: var(--gold);
+}
+
+.link:active {
+  background: var(--dl-active);
+}
+
+.link:focus-visible {
+  outline: var(--focus-ring);
+  /* Inset, because the link spans the panel's full width. */
+  outline-offset: -2px;
+}
+
+.linkIcon {
+  width: 18px;
+  font-size: 18px;
+  flex-shrink: 0;
+  transition: color var(--t-fast);
+}
+
+.active,
+.active:hover {
+  background: linear-gradient(135deg, var(--active-from) 0%, var(--active-to) 100%);
+  color: var(--gold);
+  border-color: var(--gold);
+  box-shadow: var(--active-shadow);
+}
+
+/* Company links are the same control at a lower weight, not a different one. */
+.secondary {
+  font-weight: 400;
+}
+
+.divider {
+  height: 1px;
+  background: var(--dl-divider);
+  margin: var(--space-2) var(--space-3);
+  border: 0;
+}
+
+.footer {
+  padding: var(--space-3);
+  border-top: 1px solid var(--drawer-border);
+  font-size: var(--text-xs);
+  color: var(--on-dark-sub);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .nav {
+    padding: 10px;
+  }
+
+  .link {
+    padding: 9px 14px;
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 319px) {
+  .header {
+    padding: 14px 14px 12px;
+  }
+
+  .brand {
+    font-size: 1.1rem;
+  }
+}
+
+@media (hover: none) {
+  .link:hover {
+    background: transparent;
+    color: var(--on-dark);
+  }
+
+  .link:active {
+    background: var(--dl-active);
+  }
+
+  .active:hover {
+    background: linear-gradient(135deg, var(--active-from) 0%, var(--active-to) 100%);
+    color: var(--gold);
+  }
+}
+
+@media print {
+  .overlay,
+  .drawer {
+    display: none;
+  }
+}
