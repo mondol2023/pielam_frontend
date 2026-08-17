@@ -132,6 +132,11 @@ export class FetchHttpClient implements HttpClient {
       for (const [key, value] of Object.entries(spec.form)) encoded.append(key, String(value));
       body = encoded.toString();
       headers.set('Content-Type', 'application/x-www-form-urlencoded');
+    } else if (spec.formData !== undefined) {
+      // No explicit Content-Type: the platform sets `multipart/form-data;
+      // boundary=...` itself, and a fixed header here would omit the boundary
+      // and make Django's multipart parser reject the body outright.
+      body = spec.formData;
     }
 
     return {

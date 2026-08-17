@@ -1,6 +1,20 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 
 import { AppShell } from '../components/layout';
+import {
+  BrandFormPage,
+  BrandListPage,
+  BrandProductsPage,
+  CategoryFormPage,
+  CategoryListPage,
+  CategoryProductsPage,
+  ProductDetailPage,
+  ProductEditPage,
+  ProductUploadPage,
+  SubcategoryFormPage,
+  SubcategoryListPage,
+  SubcategoryProductsPage,
+} from '../features/catalog';
 import { DashboardPage } from '../features/dashboard';
 import { FeedPage } from '../features/feed';
 import { AboutPage, PrivacyPolicyPage, TermsOfServicePage } from '../features/legal';
@@ -54,6 +68,32 @@ export const router = createBrowserRouter([
       { path: routes.changePassword, element: <IdentitySettingsPage initialSection="password" /> },
       { path: routes.sessions, element: <IdentitySettingsPage initialSection="sessions" /> },
       { path: routes.setup2fa, element: <IdentitySettingsPage initialSection="twoFactor" /> },
+
+      /*
+       * Product catalog management — brands, categories, subcategories,
+       * products. See `features/catalog/index.ts`'s header: every route below
+       * still renders a Django template server-side (`api/schemas/catalog.ts`),
+       * so these pages render but their data calls fail until a JSON branch
+       * ships — `ErrorState` says so rather than presenting a blank screen.
+       */
+      { path: routes.brandList, element: <BrandListPage /> },
+      { path: routes.brandCreate, element: <BrandFormPage /> },
+      { path: routes.brandProducts.pattern, element: <BrandProductsPage /> },
+      { path: routes.brandEdit.pattern, element: <BrandFormPage /> },
+
+      { path: routes.categoryList, element: <CategoryListPage /> },
+      { path: routes.categoryCreate, element: <CategoryFormPage /> },
+      { path: routes.categoryProducts.pattern, element: <CategoryProductsPage /> },
+      { path: routes.categoryEdit.pattern, element: <CategoryFormPage /> },
+
+      { path: routes.subcategoryList, element: <SubcategoryListPage /> },
+      { path: routes.subcategoryCreate, element: <SubcategoryFormPage /> },
+      { path: routes.subcategoryProducts.pattern, element: <SubcategoryProductsPage /> },
+      { path: routes.subcategoryEdit.pattern, element: <SubcategoryFormPage /> },
+
+      { path: routes.productUpload, element: <ProductUploadPage /> },
+      { path: routes.productEdit.pattern, element: <ProductEditPage /> },
+      { path: routes.productDetail.pattern, element: <ProductDetailPage /> },
     ],
   },
 ]);

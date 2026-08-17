@@ -56,6 +56,35 @@ export const endpoints = {
   /** Sub-categories belonging to one category, for dependent selects. */
   subCategoriesForCategory: '/sub-categories/',
 
+  /**
+   * Product catalog management — brands, categories, subcategories, products.
+   *
+   * **None of these exist on the backend yet.** Every path below currently
+   * renders an HTML page (`ponno/{brand,category,sub_category}_*.html`,
+   * `product_{upload,edit}.html`); see `schemas/catalog.ts`'s header for why
+   * they are listed here anyway. The path shapes match `apps/ponno/web_urls.py`
+   * exactly, so the day a view grows a JSON branch, only its response format
+   * changes — not this registry.
+   */
+  brandList: '/brand/',
+  brandCreate: '/brand/create/',
+  brandDetail: (slug: string) => `/brand/${segment(slug)}/`,
+  brandEdit: (slug: string) => `/brand/${segment(slug)}/edit/`,
+
+  categoryList: '/category/',
+  categoryCreate: '/category/create/',
+  categoryDetail: (slug: string) => `/category/${segment(slug)}/`,
+  categoryEdit: (slug: string) => `/category/${segment(slug)}/edit/`,
+
+  subcategoryList: '/subcategory/',
+  subcategoryCreate: '/sub_categories/create/',
+  subcategoryDetail: (slug: string) => `/subcategory/${segment(slug)}/`,
+  subcategoryEdit: (slug: string) => `/sub_categories/${segment(slug)}/edit/`,
+
+  productDetail: (slug: string) => `/product/${segment(slug)}/`,
+  productUpload: '/product/upload/',
+  productEdit: (slug: string) => `/product/${segment(slug)}/edit/`,
+
   /* ── notify ────────────────────────────────────────────────────────── */
 
   unreadCount: '/notifications/unread-count/',

@@ -17,8 +17,10 @@ export {
   queryKeys,
   discoveryFilterKey,
   profileProductFilters,
+  catalogListFilters,
   type DiscoveryFilterKey,
   type ProfileProductFilters,
+  type CatalogListFilters,
   type QueryKeys,
 } from './queryKeys';
 
@@ -70,6 +72,23 @@ export {
 } from './clients/profile';
 
 export { createDashboardClient, dashboardClient, type DashboardClient } from './clients/dashboard';
+
+export {
+  createBrandsClient,
+  brandsClient,
+  createCategoriesClient,
+  categoriesClient,
+  createSubcategoriesClient,
+  subcategoriesClient,
+  createProductsCatalogClient,
+  productsCatalogClient,
+  buildCatalogFormData,
+  type BrandsClient,
+  type CategoriesClient,
+  type SubcategoriesClient,
+  type ProductsCatalogClient,
+  type CatalogListOptions,
+} from './clients/catalog';
 
 export {
   createSecurityClient,
@@ -129,3 +148,30 @@ export type {
   TwoFactorSetup,
   VerifyTwoFactorResult,
 } from './schemas/security';
+export type {
+  BrandCard,
+  BrandData,
+  BrandDetail,
+  BrandListPageData,
+  BrandProductsPageData,
+  CatalogMutationResult,
+  CatalogProductCard,
+  CategoryCard,
+  CategoryDetail,
+  CategoryFormOptions,
+  CategoryListPageData,
+  CategoryProductsPageData,
+  DealerProfile,
+  FilterTab,
+  OptionRef,
+  ParentCategoryOption,
+  ProductDetail,
+  ProductEditDetail,
+  RelatedProductCard,
+  SortOption,
+  SubcategoryCard,
+  SubcategoryDetail,
+  SubcategoryFormOptions,
+  SubcategoryListPageData,
+  SubcategoryProductsPageData,
+} from './schemas/catalog';

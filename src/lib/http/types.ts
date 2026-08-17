@@ -41,6 +41,14 @@ export interface RequestSpec<T> {
   readonly json?: unknown;
   /** Sent as `application/x-www-form-urlencoded` — what Django's own views expect. */
   readonly form?: Readonly<Record<string, string | number | boolean>> | undefined;
+  /**
+   * Sent as `multipart/form-data` — the only encoding that carries a file.
+   * Every catalog create/edit view (`enctype="multipart/form-data"` in the
+   * Django templates) reads images through `request.FILES`, which is never
+   * populated by a JSON or urlencoded body. The browser sets the
+   * `Content-Type` boundary itself; nothing here must override it.
+   */
+  readonly formData?: FormData | undefined;
   readonly headers?: Readonly<Record<string, string>> | undefined;
   /** Validates the parsed body. Omitting it yields `unknown`, on purpose. */
   readonly schema?: Decoder<T> | undefined;

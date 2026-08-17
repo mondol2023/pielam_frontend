@@ -84,6 +84,26 @@ export const queryKeys = {
     all: ['security'] as const,
     sessions: ['security', 'sessions'] as const,
   },
+
+  catalog: {
+    all: ['catalog'] as const,
+    brands: (filters: CatalogListFilters) => ['catalog', 'brands', filters] as const,
+    brandDetail: (slug: string) => ['catalog', 'brands', slug, 'detail'] as const,
+    brandProducts: (slug: string, filters: CatalogListFilters) =>
+      ['catalog', 'brands', slug, 'products', filters] as const,
+    categories: (filters: CatalogListFilters) => ['catalog', 'categories', filters] as const,
+    categoryFormOptions: ['catalog', 'categories', 'form-options'] as const,
+    categoryDetail: (slug: string) => ['catalog', 'categories', slug, 'detail'] as const,
+    categoryProducts: (slug: string, filters: CatalogListFilters) =>
+      ['catalog', 'categories', slug, 'products', filters] as const,
+    subcategories: (filters: CatalogListFilters) => ['catalog', 'subcategories', filters] as const,
+    subcategoryFormOptions: ['catalog', 'subcategories', 'form-options'] as const,
+    subcategoryDetail: (slug: string) => ['catalog', 'subcategories', slug, 'detail'] as const,
+    subcategoryProducts: (slug: string, filters: CatalogListFilters) =>
+      ['catalog', 'subcategories', slug, 'products', filters] as const,
+    productDetail: (slug: string) => ['catalog', 'products', slug, 'detail'] as const,
+    productEdit: (slug: string) => ['catalog', 'products', slug, 'edit'] as const,
+  },
 } as const;
 
 /**
@@ -153,6 +173,41 @@ export function profileProductFilters(
     brand: input.brand ?? null,
     stock: input.stock ?? null,
     sort: input.sort ?? 'newest',
+  };
+}
+
+/**
+ * The parameter set that identifies one catalog list page (brands,
+ * categories, subcategories, or one entity's product grid) — mirrors the
+ * `{ q, type, sort, page }` shape every `*ListView` reads off `request.GET`
+ * (see `clients/catalog.ts`'s `listQuery`).
+ *
+ * `null` rather than `undefined` for absent filters, same reasoning as
+ * {@link discoveryFilterKey}: TanStack's key hash drops `undefined`
+ * properties, so two different "no filter" requests would collide with a
+ * request that explicitly filters by an empty value.
+ */
+export interface CatalogListFilters {
+  readonly q: string | null;
+  readonly type: string | null;
+  readonly sort: string | null;
+  readonly page: number;
+}
+
+export function catalogListFilters(
+  input: {
+    readonly q?: string | undefined;
+    readonly type?: string | undefined;
+    readonly sort?: string | undefined;
+    readonly page?: number | undefined;
+  } = {},
+): CatalogListFilters {
+  const query = input.q?.trim() ?? '';
+  return {
+    q: query === '' ? null : query,
+    type: input.type === undefined || input.type === '' ? null : input.type,
+    sort: input.sort === undefined || input.sort === '' ? null : input.sort,
+    page: input.page ?? 1,
   };
 }
 
